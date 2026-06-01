@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Board Platform</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f4f6f9;
+}
+
+header{
+background:#1e3a8a;
+color:white;
+padding:15px 30px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+nav a{
+color:white;
+text-decoration:none;
+margin:0 10px;
+font-weight:bold;
+}
+
+.hero{
+text-align:center;
+padding:50px;
+background:white;
+}
+
+.hero h1{
+font-size:40px;
+margin-bottom:10px;
+}
+
+.hero p{
+font-size:18px;
+color:#555;
+}
+
+.search-section{
+padding:20px;
+text-align:center;
+}
+
+.search-section input{
+width:60%;
+padding:12px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+.container{
+width:90%;
+margin:auto;
+padding:20px;
+}
+
+.job-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:20px;
+}
+
+.job-card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.job-card h3{
+color:#1e3a8a;
+margin-bottom:10px;
+}
+
+.job-card p{
+margin:5px 0;
+}
+
+.btn{
+background:#1e3a8a;
+color:white;
+border:none;
+padding:10px 15px;
+cursor:pointer;
+border-radius:5px;
+margin-top:10px;
+}
+
+.btn:hover{
+background:#142b63;
+}
+
+.section{
+background:white;
+padding:20px;
+margin:20px auto;
+border-radius:10px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+input, textarea{
+width:100%;
+padding:10px;
+margin:8px 0;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+footer{
+background:#1e3a8a;
+color:white;
+text-align:center;
+padding:15px;
+margin-top:20px;
+}
+
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+justify-content:center;
+align-items:center;
+}
+
+.modal-content{
+background:white;
+padding:25px;
+width:90%;
+max-width:500px;
+border-radius:10px;
+}
+
+.close{
+float:right;
+cursor:pointer;
+font-size:22px;
+font-weight:bold;
+}
+
+@media(max-width:768px){
+.search-section input{
+width:90%;
+}
+.hero h1{
+font-size:30px;
+}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Job Board</h2>
+<nav>
+<a href="#home">Home</a>
+<a href="#jobs">Jobs</a>
+<a href="#employer">Employer</a>
+<a href="#candidate">Candidate</a>
+<a href="#login">Login</a>
+</nav>
+</header>
+
+<section class="hero" id="home">
+<h1>Welcome to Job Board</h1>
+<p>Find your dream job or hire top talent.</p>
+</section>
+
+<section class="search-section">
+<input type="text" id="searchInput" placeholder="Search jobs..." onkeyup="searchJobs()">
+</section>
+
+<div class="container" id="jobs">
+<h2>Featured Job Listings</h2>
+<br>
+
+<div class="job-grid" id="jobContainer">
+
+<div class="job-card">
+<h3>Frontend Developer</h3>
+<p>Company: Tech Solutions</p>
+<p>Location: Bangalore</p>
+<button class="btn" onclick="showDetails('Frontend Developer','Tech Solutions','Bangalore','React, HTML, CSS, JavaScript')">View Details</button>
+</div>
+
+<div class="job-card">
+<h3>Backend Developer</h3>
+<p>Company: Infosys</p>
+<p>Location: Mysore</p>
+<button class="btn" onclick="showDetails('Backend Developer','Infosys','Mysore','Node.js, Express, MongoDB')">View Details</button>
+</div>
+
+<div class="job-card">
+<h3>UI/UX Designer</h3>
+<p>Company: Wipro</p>
+<p>Location: Hyderabad</p>
+<button class="btn" onclick="showDetails('UI/UX Designer','Wipro','Hyderabad','Figma, Adobe XD')">View Details</button>
+</div>
+
+<div class="job-card">
+<h3>Data Analyst</h3>
+<p>Company: TCS</p>
+<p>Location: Pune</p>
+<button class="btn" onclick="showDetails('Data Analyst','TCS','Pune','Python, SQL, Power BI')">View Details</button>
+</div>
+
+</div>
+</div>
+
+<div class="container">
+
+<div class="section" id="employer">
+<h2>Employer Dashboard</h2>
+
+<input type="text" id="jobTitle" placeholder="Job Title">
+<input type="text" id="companyName" placeholder="Company Name">
+<input type="text" id="location" placeholder="Location">
+
+<textarea id="description" placeholder="Job Description"></textarea>
+
+<button class="btn" onclick="postJob()">Post Job</button>
+</div>
+
+<div class="section" id="candidate">
+<h2>Candidate Dashboard</h2>
+
+<form onsubmit="applyJob(event)">
+<input type="text" placeholder="Full Name" required>
+<input type="email" placeholder="Email" required>
+<input type="file" required>
+<button class="btn">Apply Now</button>
+</form>
+</div>
+
+<div class="section" id="login">
+<h2>User Authentication</h2>
+
+<input type="email" placeholder="Email">
+<input type="password" placeholder="Password">
+
+<button class="btn">Login</button>
+<button class="btn">Register</button>
+
+</div>
+
+</div>
+
+<div class="modal" id="jobModal">
+<div class="modal-content">
+<span class="close" onclick="closeModal()">&times;</span>
+
+<h2 id="detailTitle"></h2>
+<p><strong>Company:</strong> <span id="detailCompany"></span></p>
+<p><strong>Location:</strong> <span id="detailLocation"></span></p>
+<p><strong>Requirements:</strong> <span id="detailRequirements"></span></p>
+
+</div>
+</div>
+
+<footer>
+<p>© 2026 Job Board Platform | Responsive Design</p>
+</footer>
+
+<script>
+
+function showDetails(title,company,location,requirements){
+document.getElementById("jobModal").style.display="flex";
+document.getElementById("detailTitle").innerText=title;
+document.getElementById("detailCompany").innerText=company;
+document.getElementById("detailLocation").innerText=location;
+document.getElementById("detailRequirements").innerText=requirements;
+}
+
+function closeModal(){
+document.getElementById("jobModal").style.display="none";
+}
+
+function searchJobs(){
+let input=document.getElementById("searchInput").value.toLowerCase();
+let cards=document.querySelectorAll(".job-card");
+
+cards.forEach(card=>{
+let text=card.innerText.toLowerCase();
+card.style.display=text.includes(input)?"block":"none";
+});
+}
+
+function postJob(){
+
+let title=document.getElementById("jobTitle").value;
+let company=document.getElementById("companyName").value;
+let location=document.getElementById("location").value;
+
+if(title===""||company===""||location===""){
+alert("Please fill all fields");
+return;
+}
+
+let card=document.createElement("div");
+card.className="job-card";
+
+card.innerHTML=`
+<h3>${title}</h3>
+<p>Company: ${company}</p>
+<p>Location: ${location}</p>
+<button class="btn"
+onclick="showDetails('${title}','${company}','${location}','Posted by Employer')">
+View Details
+</button>
+`;
+
+document.getElementById("jobContainer").appendChild(card);
+
+alert("Job Posted Successfully!");
+}
+
+function applyJob(e){
+e.preventDefault();
+
+alert("Application Submitted Successfully!");
+
+/* Email Notification Placeholder
+Integrate EmailJS, Nodemailer, SendGrid etc.
+for real email notifications.
+*/
+}
+
+</script>
+
+</body>
+</html>

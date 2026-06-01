@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Quiz Platform</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f4f4f4;
+padding:15px;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+background:#fff;
+padding:20px;
+border-radius:12px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h1,h2,h3{
+margin-bottom:15px;
+text-align:center;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:6px;
+background:#007bff;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0056b3;
+}
+
+.back-btn{
+background:#6c757d;
+}
+
+.back-btn:hover{
+background:#555;
+}
+
+.option-btn{
+background:#28a745;
+}
+
+.option-btn:hover{
+background:#1e7e34;
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:10px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+.password-box{
+position:relative;
+}
+
+.password-box span{
+position:absolute;
+right:10px;
+top:18px;
+cursor:pointer;
+font-size:14px;
+color:#007bff;
+}
+
+.quiz-card{
+background:#f9f9f9;
+padding:15px;
+margin-top:15px;
+border-radius:8px;
+border:1px solid #ddd;
+}
+
+.correct{
+color:green;
+font-weight:bold;
+}
+
+.wrong{
+color:red;
+font-weight:bold;
+}
+
+.hidden{
+display:none;
+}
+
+@media(max-width:768px){
+
+.container{
+padding:15px;
+}
+
+button{
+font-size:14px;
+padding:10px;
+}
+
+input{
+font-size:14px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎯 Quiz Platform</h1>
+
+<!-- HOME -->
+<div id="home">
+
+<button onclick="showSection('registerSection')">
+Register
+</button>
+
+<button onclick="showSection('loginSection')">
+Login
+</button>
+
+<button onclick="openQuizList()">
+Take Quiz
+</button>
+
+<button onclick="openCreateQuiz()">
+Create Quiz
+</button>
+
+</div>
+
+<!-- REGISTER -->
+<div id="registerSection" class="hidden">
+
+<h2>Register</h2>
+
+<input type="text" id="registerUsername"
+placeholder="Username">
+
+<div class="password-box">
+
+<input type="password" id="registerPassword"
+placeholder="Password">
+
+<span onclick="togglePassword('registerPassword')">
+View
+</span>
+
+</div>
+
+<button onclick="registerUser()">Register</button>
+
+<button class="back-btn"
+onclick="showSection('home')">
+Go Back
+</button>
+
+</div>
+
+<!-- LOGIN -->
+<div id="loginSection" class="hidden">
+
+<h2>Login</h2>
+
+<input type="text" id="loginUsername"
+placeholder="Username">
+
+<div class="password-box">
+
+<input type="password" id="loginPassword"
+placeholder="Password">
+
+<span onclick="togglePassword('loginPassword')">
+View
+</span>
+
+</div>
+
+<button onclick="loginUser()">Login</button>
+
+<button class="back-btn"
+onclick="showSection('home')">
+Go Back
+</button>
+
+</div>
+
+<!-- CREATE QUIZ -->
+<div id="createQuizSection" class="hidden">
+
+<h2>Create Quiz</h2>
+
+<input type="text" id="quizTitle"
+placeholder="Quiz Title">
+
+<div id="quizQuestions"></div>
+
+<button onclick="saveQuiz()">Save Quiz</button>
+
+<button class="back-btn"
+onclick="showSection('home')">
+Go Back
+</button>
+
+</div>
+
+<!-- QUIZ LIST -->
+<div id="quizListSection" class="hidden">
+
+<h2>Available Quizzes</h2>
+
+<div id="quizList"></div>
+
+<button class="back-btn"
+onclick="showSection('home')">
+Go Back
+</button>
+
+</div>
+
+<!-- QUIZ -->
+<div id="quizSection" class="hidden">
+
+<h2 id="quizTitleText"></h2>
+
+<div id="questionContainer"></div>
+
+<button onclick="nextQuestion()">
+Next Question
+</button>
+
+</div>
+
+<!-- RESULT -->
+<div id="resultSection" class="hidden">
+
+<h2>Quiz Result</h2>
+
+<h3 id="finalScore"></h3>
+
+<div id="resultAnswers"></div>
+
+<button onclick="showSection('home')">
+Back Home
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+// ======================
+// USER LOGIN
+// ======================
+
+let currentUser = null;
+
+function registerUser(){
+
+let users =
+JSON.parse(localStorage.getItem("users")) || [];
+
+let username =
+document.getElementById("registerUsername").value;
+
+let password =
+document.getElementById("registerPassword").value;
+
+if(username === "" || password === ""){
+alert("Please fill all fields");
+return;
+}
+
+let exists =
+users.find(user => user.username === username);
+
+if(exists){
+alert("Username already exists");
+return;
+}
+
+users.push({
+username,
+password
+});
+
+localStorage.setItem("users",JSON.stringify(users));
+
+alert("Registration Successful");
+
+showSection("home");
+
+}
+
+function loginUser(){
+
+let users =
+JSON.parse(localStorage.getItem("users")) || [];
+
+let username =
+document.getElementById("loginUsername").value;
+
+let password =
+document.getElementById("loginPassword").value;
+
+let valid =
+users.find(user =>
+user.username === username &&
+user.password === password
+);
+
+if(valid){
+
+currentUser = username;
+
+alert("Login Successful");
+
+showSection("home");
+
+}else{
+
+alert("Invalid Username or Password");
+
+}
+
+}
+
+// ======================
+// PASSWORD VIEW
+// ======================
+
+function togglePassword(id){
+
+let input = document.getElementById(id);
+
+if(input.type === "password"){
+input.type = "text";
+}else{
+input.type = "password";
+}
+
+}
+
+// ======================
+// SECTION NAVIGATION
+// ======================
+
+function showSection(id){
+
+let sections = [
+"home",
+"registerSection",
+"loginSection",
+"createQuizSection",
+"quizListSection",
+"quizSection",
+"resultSection"
+];
+
+sections.forEach(section => {
+document.getElementById(section)
+.classList.add("hidden");
+});
+
+document.getElementById(id)
+.classList.remove("hidden");
+
+}
+
+// ======================
+// DEFAULT QUIZ
+// ======================
+
+let defaultQuiz = {
+
+title:"Computer Science Quiz",
+
+questions:[
+
+{
+question:"What does CPU stand for?",
+options:[
+"Central Processing Unit",
+"Computer Processing Unit",
+"Central Program Unit",
+"Control Processing Unit"
+],
+answer:"Central Processing Unit"
+},
+
+{
+question:"HTML is used for?",
+options:[
+"Styling",
+"Programming",
+"Web Structure",
+"Database"
+],
+answer:"Web Structure"
+},
+
+{
+question:"Which language is used for web styling?",
+options:[
+"Python",
+"CSS",
+"Java",
+"C++"
+],
+answer:"CSS"
+},
+
+{
+question:"Which is a programming language?",
+options:[
+"HTML",
+"CSS",
+"JavaScript",
+"HTTP"
+],
+answer:"JavaScript"
+},
+
+{
+question:"What does RAM stand for?",
+options:[
+"Random Access Memory",
+"Read Access Memory",
+"Run Access Memory",
+"Rapid Access Memory"
+],
+answer:"Random Access Memory"
+},
+
+{
+question:"Which company created Windows?",
+options:[
+"Apple",
+"Google",
+"Microsoft",
+"IBM"
+],
+answer:"Microsoft"
+},
+
+{
+question:"SQL stands for?",
+options:[
+"structural quiry language",
+"structural quick lang",
+"struct",
+"shape quiry language"
+],
+answer:"structural quiry language"
+},
+
+{
+question:"Which device is used to input text?",
+options:[
+"Monitor",
+"Keyboard",
+"Printer",
+"Speaker"
+],
+answer:"Keyboard"
+},
+
+{
+question:"JavaScript is mainly used for?",
+options:[
+"Database",
+"Styling",
+"Interactivity",
+"Operating System"
+],
+answer:"Interactivity"
+},
+
+{
+question:"Which is an operating system?",
+options:[
+"Chrome",
+"Linux",
+"HTML",
+"Oracle"
+],
+answer:"Linux"
+},
+
+{
+question:"What is full form of URL?",
+options:[
+"Uniform Resource Locator",
+"Universal Resource Link",
+"Uniform Read Link",
+"User Resource Locator"
+],
+answer:"Uniform Resource Locator"
+},
+
+{
+question:"Which symbol is used for comments in JavaScript?",
+options:[
+"//",
+"##",
+"!!",
+"**"
+],
+answer:"//"
+},
+
+{
+question:"Which company owns Android?",
+options:[
+"Apple",
+"Google",
+"Nokia",
+"Samsung"
+],
+answer:"Google"
+},
+
+{
+question:"Which storage is permanent?",
+options:[
+"RAM",
+"Cache",
+"ROM",
+"Register"
+],
+answer:"ROM"
+},
+
+{
+question:"HTML stands for?",
+options:[
+"hyper tool makeup lang",
+"hyper text markup language",
+"hyper text makeup language",
+"hyper tool markup language"
+],
+answer:"hyper text markup language"
+}
+
+]
+
+};
+
+// ======================
+// CREATE QUIZ FORM
+// ======================
+
+function openCreateQuiz(){
+
+showSection("createQuizSection");
+
+generateQuizForm();
+
+}
+
+function generateQuizForm(){
+
+let container =
+document.getElementById("quizQuestions");
+
+container.innerHTML = "";
+
+for(let i=0;i<15;i++){
+
+container.innerHTML += `
+
+<div class="quiz-card">
+
+<h3>Question ${i+1}</h3>
+
+<input type="text"
+id="question${i}"
+placeholder="Enter Question">
+
+<input type="text"
+id="optionA${i}"
+placeholder="Option A">
+
+<input type="text"
+id="optionB${i}"
+placeholder="Option B">
+
+<input type="text"
+id="optionC${i}"
+placeholder="Option C">
+
+<input type="text"
+id="optionD${i}"
+placeholder="Option D">
+
+<input type="text"
+id="answer${i}"
+placeholder="Correct Answer">
+
+</div>
+
+`;
+
+}
+
+}
+
+// ======================
+// SAVE QUIZ
+// ======================
+
+function saveQuiz(){
+
+if(!currentUser){
+alert("Please Login First");
+return;
+}
+
+let title =
+document.getElementById("quizTitle").value;
+
+if(title === ""){
+alert("Enter Quiz Title");
+return;
+}
+
+let quiz = {
+title:title,
+questions:[]
+};
+
+for(let i=0;i<15;i++){
+
+let question =
+document.getElementById(`question${i}`).value;
+
+let optionA =
+document.getElementById(`optionA${i}`).value;
+
+let optionB =
+document.getElementById(`optionB${i}`).value;
+
+let optionC =
+document.getElementById(`optionC${i}`).value;
+
+let optionD =
+document.getElementById(`optionD${i}`).value;
+
+let answer =
+document.getElementById(`answer${i}`).value;
+
+quiz.questions.push({
+
+question,
+
+options:[
+optionA,
+optionB,
+optionC,
+optionD
+],
+
+answer
+
+});
+
+}
+
+let quizzes =
+JSON.parse(localStorage.getItem("quizzes")) || [];
+
+quizzes.push(quiz);
+
+localStorage.setItem("quizzes",
+JSON.stringify(quizzes));
+
+alert("Quiz Saved Successfully");
+
+showSection("home");
+
+}
+
+// ======================
+// LOAD QUIZ LIST
+// ======================
+
+function openQuizList(){
+
+showSection("quizListSection");
+
+loadQuizList();
+
+}
+
+function loadQuizList(){
+
+let quizzes =
+JSON.parse(localStorage.getItem("quizzes")) || [];
+
+quizzes.unshift(defaultQuiz);
+
+let quizList =
+document.getElementById("quizList");
+
+quizList.innerHTML = "";
+
+quizzes.forEach((quiz,index)=>{
+
+quizList.innerHTML += `
+
+<div class="quiz-card">
+
+<h3>${quiz.title}</h3>
+
+<button onclick="startQuiz(${index})">
+Start Quiz
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+// ======================
+// QUIZ SECTION
+// ======================
+
+let currentQuiz = null;
+
+let currentQuestion = 0;
+
+let score = 0;
+
+let selectedAnswer = "";
+
+let answersReview = [];
+
+function startQuiz(index){
+
+let quizzes =
+JSON.parse(localStorage.getItem("quizzes")) || [];
+
+quizzes.unshift(defaultQuiz);
+
+currentQuiz = quizzes[index];
+
+currentQuestion = 0;
+
+score = 0;
+
+answersReview = [];
+
+showSection("quizSection");
+
+document.getElementById("quizTitleText")
+.innerText = currentQuiz.title;
+
+loadQuestion();
+
+}
+
+function loadQuestion(){
+
+let q =
+currentQuiz.questions[currentQuestion];
+
+let html = `
+<h3>Q${currentQuestion+1}.
+${q.question}</h3>
+`;
+
+q.options.forEach(option => {
+
+html += `
+<button class="option-btn"
+onclick="selectAnswer('${option}')">
+${option}
+</button>
+`;
+
+});
+
+document.getElementById("questionContainer")
+.innerHTML = html;
+
+selectedAnswer = "";
+
+}
+
+function selectAnswer(answer){
+
+selectedAnswer = answer;
+
+}
+
+function nextQuestion(){
+
+if(selectedAnswer === ""){
+alert("Select an answer");
+return;
+}
+
+let correct =
+currentQuiz.questions[currentQuestion].answer;
+
+if(selectedAnswer === correct){
+score++;
+}
+
+answersReview.push({
+question:
+currentQuiz.questions[currentQuestion].question,
+
+selected:selectedAnswer,
+
+correct:correct
+});
+
+currentQuestion++;
+
+if(currentQuestion <
+currentQuiz.questions.length){
+
+loadQuestion();
+
+}else{
+
+showResult();
+
+}
+
+}
+
+// ======================
+// SHOW RESULT
+// ======================
+
+function showResult(){
+
+showSection("resultSection");
+
+document.getElementById("finalScore")
+.innerText =
+`Final Score: ${score} / ${currentQuiz.questions.length}`;
+
+let resultHTML = "";
+
+answersReview.forEach((item,index)=>{
+
+let status =
+item.selected === item.correct
+? "correct"
+: "wrong";
+
+resultHTML += `
+
+<div class="quiz-card">
+
+<p>
+<strong>Q${index+1}:</strong>
+${item.question}
+</p>
+
+<p>
+Your Answer:
+<span class="${status}">
+${item.selected}
+</span>
+</p>
+
+<p class="correct">
+Correct Answer:
+${item.correct}
+</p>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("resultAnswers")
+.innerHTML = resultHTML;
+
+}
+
+// ======================
+// INITIAL PAGE
+// ======================
+
+showSection("home");
+
+</script>
+
+</body>
+</html>
